@@ -8,6 +8,7 @@ import '../services/meal_api_service.dart';
 import '../widgets/meal_grid_tile.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
+import 'meal_detail_screen.dart';
 
 /// All meals of one category in a grid, with a search box.
 class MealsScreen extends StatefulWidget {
@@ -76,6 +77,19 @@ class _MealsScreenState extends State<MealsScreen> {
     });
   }
 
+  void _openMeal(MealSummary meal) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MealDetailScreen(
+          mealId: meal.id,
+          service: widget.service,
+          preview: meal,
+        ),
+      ),
+    );
+  }
+
   void _reload() {
     setState(() {
       _mealsFuture = _query.isEmpty
@@ -134,8 +148,13 @@ class _MealsScreenState extends State<MealsScreen> {
                     childAspectRatio: 0.78,
                   ),
                   itemCount: meals.length,
-                  itemBuilder: (context, index) =>
-                      MealGridTile(meal: meals[index]),
+                  itemBuilder: (context, index) {
+                    final meal = meals[index];
+                    return MealGridTile(
+                      meal: meal,
+                      onTap: () => _openMeal(meal),
+                    );
+                  },
                 );
               },
             ),
