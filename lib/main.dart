@@ -1,13 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-const String studentIndex = '233053';
+import 'screens/categories_screen.dart';
+import 'services/meal_api_service.dart';
 
 void main() {
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  /// Optional so tests can run the whole app against a fake API.
+  final MealApiService? service;
+
+  const MyApp({super.key, this.service});
 
   @override
   Widget build(BuildContext context) {
@@ -15,10 +19,7 @@ class MyApp extends StatelessWidget {
       title: 'Рецепти',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepOrange)),
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Рецепти - $studentIndex')),
-        body: const Center(child: Text('Наскоро...')),
-      ),
+      home: CategoriesScreen(service: service),
     );
   }
 }
