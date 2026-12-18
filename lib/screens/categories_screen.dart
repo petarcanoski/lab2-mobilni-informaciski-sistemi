@@ -5,6 +5,7 @@ import '../services/meal_api_service.dart';
 import '../widgets/category_card.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
+import 'meals_screen.dart';
 
 const String studentIndex = '233053';
 
@@ -34,6 +35,15 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     setState(() {
       _categoriesFuture = _service.getCategories();
     });
+  }
+
+  void _openCategory(Category category) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => MealsScreen(category: category, service: _service),
+      ),
+    );
   }
 
   List<Category> _filter(List<Category> categories) {
@@ -88,13 +98,22 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                 return RefreshIndicator(
                   onRefresh: () async {
                     _reload();
-                    await _categoriesFuture;
+                    try {
+                      await _categoriesFuture;
+                    } catch (_) {
+                      // The FutureBuilder already shows the error view.
+                    }
                   },
                   child: ListView.builder(
                     padding: const EdgeInsets.only(top: 4, bottom: 12),
                     itemCount: categories.length,
-                    itemBuilder: (context, index) =>
-                        CategoryCard(category: categories[index]),
+                    itemBuilder: (context, index) {
+                      final category = categories[index];
+                      return CategoryCard(
+                        category: category,
+                        onTap: () => _openCategory(category),
+                      );
+                    },
                   ),
                 );
               },
