@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/category.dart';
 import '../services/meal_api_service.dart';
 import '../widgets/category_card.dart';
+import '../widgets/random_meal_button.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
 import 'meals_screen.dart';
@@ -63,6 +64,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
         title: const Text('Рецепти - $studentIndex'),
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
+        actions: [RandomMealButton(service: _service)],
       ),
       body: Column(
         children: [

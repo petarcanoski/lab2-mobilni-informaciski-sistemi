@@ -21,16 +21,20 @@ class MealDetailScreen extends StatefulWidget {
   /// Name and image known from the grid, shown while the recipe loads.
   final MealSummary? preview;
 
+  /// Optional badge above the name, e.g. "Рецепт на денот".
+  final String? label;
+
   /// Opens a meal by id and loads its details with `lookup.php`.
   const MealDetailScreen({
     super.key,
     required this.mealId,
     required MealApiService this.service,
     this.preview,
+    this.label,
   }) : meal = null;
 
   /// Shows a recipe that has already been loaded.
-  MealDetailScreen.loaded({super.key, required Meal this.meal})
+  MealDetailScreen.loaded({super.key, required Meal this.meal, this.label})
     : mealId = meal.id,
       service = null,
       preview = meal.toSummary();
@@ -115,7 +119,9 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
             ),
           ),
           if (meal != null)
-            SliverToBoxAdapter(child: _MealDetails(meal: meal))
+            SliverToBoxAdapter(
+              child: _MealDetails(meal: meal, label: widget.label),
+            )
           else
             SliverFillRemaining(hasScrollBody: false, child: body),
         ],
@@ -126,8 +132,9 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
 
 class _MealDetails extends StatelessWidget {
   final Meal meal;
+  final String? label;
 
-  const _MealDetails({required this.meal});
+  const _MealDetails({required this.meal, this.label});
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +152,13 @@ class _MealDetails extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (label case final label?) ...[
+              Align(
+                alignment: Alignment.centerLeft,
+                child: _LabelBadge(text: label),
+              ),
+              const SizedBox(height: 10),
+            ],
             Text(
               meal.name,
               style: theme.textTheme.headlineSmall?.copyWith(
@@ -197,6 +211,43 @@ class _MealDetails extends StatelessWidget {
             if (paragraphs.isEmpty) const Text('Нема упатство за овој рецепт.'),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _LabelBadge extends StatelessWidget {
+  final String text;
+
+  const _LabelBadge({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: colorScheme.tertiaryContainer,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.auto_awesome,
+            size: 16,
+            color: colorScheme.onTertiaryContainer,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: TextStyle(
+              color: colorScheme.onTertiaryContainer,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
       ),
     );
   }

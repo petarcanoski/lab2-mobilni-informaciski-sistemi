@@ -6,6 +6,7 @@ import '../models/category.dart';
 import '../models/meal_summary.dart';
 import '../services/meal_api_service.dart';
 import '../widgets/meal_grid_tile.dart';
+import '../widgets/random_meal_button.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
 import 'meal_detail_screen.dart';
@@ -107,6 +108,7 @@ class _MealsScreenState extends State<MealsScreen> {
         title: Text(_categoryName),
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
+        actions: [RandomMealButton(service: widget.service)],
       ),
       body: Column(
         children: [
