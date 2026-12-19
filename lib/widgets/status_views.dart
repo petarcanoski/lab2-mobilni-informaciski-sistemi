@@ -46,8 +46,13 @@ class ErrorView extends StatelessWidget {
 /// Shown when a list or a search has no results.
 class EmptyView extends StatelessWidget {
   final String message;
+  final IconData icon;
 
-  const EmptyView({super.key, required this.message});
+  const EmptyView({
+    super.key,
+    required this.message,
+    this.icon = Icons.search_off,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -59,7 +64,7 @@ class EmptyView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search_off, size: 56, color: colorScheme.outline),
+            Icon(icon, size: 56, color: colorScheme.outline),
             const SizedBox(height: 12),
             Text(message, textAlign: TextAlign.center),
           ],

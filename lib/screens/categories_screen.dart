@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/category.dart';
+import '../services/favorites_scope.dart';
 import '../services/meal_api_service.dart';
 import '../widgets/category_card.dart';
 import '../widgets/random_meal_button.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
+import 'favorites_screen.dart';
 import 'meals_screen.dart';
 
 const String studentIndex = '233053';
@@ -47,6 +49,13 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     );
   }
 
+  void _openFavorites() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => FavoritesScreen(service: _service)),
+    );
+  }
+
   List<Category> _filter(List<Category> categories) {
     final query = _query.trim().toLowerCase();
     if (query.isEmpty) return categories;
@@ -58,13 +67,25 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final favoritesCount = FavoritesScope.of(context).count;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Рецепти - $studentIndex'),
         backgroundColor: colorScheme.primary,
         foregroundColor: colorScheme.onPrimary,
-        actions: [RandomMealButton(service: _service)],
+        actions: [
+          IconButton(
+            tooltip: 'Омилени рецепти',
+            onPressed: _openFavorites,
+            icon: Badge(
+              isLabelVisible: favoritesCount > 0,
+              label: Text('$favoritesCount'),
+              child: const Icon(Icons.favorite_border),
+            ),
+          ),
+          RandomMealButton(service: _service),
+        ],
       ),
       body: Column(
         children: [
