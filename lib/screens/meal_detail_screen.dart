@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/meal.dart';
 import '../models/meal_summary.dart';
 import '../services/meal_api_service.dart';
+import '../widgets/favorite_button.dart';
 import '../widgets/ingredient_list.dart';
 import '../widgets/network_thumbnail.dart';
 import '../widgets/status_views.dart';
@@ -86,6 +87,8 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final imageUrl = meal?.thumbnailUrl ?? widget.preview?.thumbnailUrl ?? '';
     final name = meal?.name ?? widget.preview?.name ?? '';
+    // Known from the grid even while the recipe is still loading.
+    final summary = meal?.toSummary() ?? widget.preview;
 
     return Scaffold(
       body: CustomScrollView(
@@ -96,6 +99,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
             backgroundColor: colorScheme.primary,
             foregroundColor: colorScheme.onPrimary,
             title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+            actions: [if (summary != null) FavoriteButton(meal: summary)],
             flexibleSpace: FlexibleSpaceBar(
               background: Stack(
                 fit: StackFit.expand,

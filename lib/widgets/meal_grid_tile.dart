@@ -1,14 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/meal_summary.dart';
+import 'favorite_button.dart';
 import 'network_thumbnail.dart';
 
-/// A grid tile with a meal's image and name.
+/// A grid tile with a meal's image, name and a favorite (heart) button.
 class MealGridTile extends StatelessWidget {
   final MealSummary meal;
   final VoidCallback? onTap;
 
-  const MealGridTile({super.key, required this.meal, this.onTap});
+  /// Passed to the heart button; see [FavoriteButton.onToggled].
+  final ValueChanged<bool>? onFavoriteToggled;
+
+  const MealGridTile({
+    super.key,
+    required this.meal,
+    this.onTap,
+    this.onFavoriteToggled,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +33,23 @@ class MealGridTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: Hero(
-                tag: 'meal-image-${meal.id}',
-                child: NetworkThumbnail(url: meal.thumbnailUrl),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Hero(
+                    tag: 'meal-image-${meal.id}',
+                    child: NetworkThumbnail(url: meal.thumbnailUrl),
+                  ),
+                  Positioned(
+                    top: 6,
+                    right: 6,
+                    child: FavoriteButton(
+                      meal: meal,
+                      overlay: true,
+                      onToggled: onFavoriteToggled,
+                    ),
+                  ),
+                ],
               ),
             ),
             Padding(

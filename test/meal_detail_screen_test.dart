@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'package:recipes/models/meal.dart';
 import 'package:recipes/screens/meal_detail_screen.dart';
@@ -35,8 +34,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: MealDetailScreen(mealId: '52772', service: defaultFakeService()),
+      await testScreen(
+        MealDetailScreen(mealId: '52772', service: defaultFakeService()),
       ),
     );
     await tester.pumpAndSettle();
@@ -58,7 +57,7 @@ void main() {
   ) async {
     final meal = Meal.fromJson(mealJson(youtube: ''));
     await tester.pumpWidget(
-      MaterialApp(home: MealDetailScreen.loaded(meal: meal)),
+      await testScreen(MealDetailScreen.loaded(meal: meal)),
     );
     await tester.pumpAndSettle();
 
@@ -79,9 +78,7 @@ void main() {
             };
     });
     await tester.pumpWidget(
-      MaterialApp(
-        home: MealDetailScreen(mealId: '52772', service: service),
-      ),
+      await testScreen(MealDetailScreen(mealId: '52772', service: service)),
     );
     await tester.pumpAndSettle();
 
