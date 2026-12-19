@@ -4,6 +4,7 @@ import '../models/category.dart';
 import '../services/favorites_scope.dart';
 import '../services/meal_api_service.dart';
 import '../services/notification_service.dart';
+import '../services/push_notification_service.dart';
 import '../widgets/category_card.dart';
 import '../widgets/random_meal_button.dart';
 import '../widgets/search_field.dart';
@@ -21,10 +22,12 @@ class CategoriesScreen extends StatefulWidget {
 
   /// The daily reminder, configured from the 🔔 button.
   final NotificationService notifications;
+  final PushNotificationService push;
 
   const CategoriesScreen({
     super.key,
     required this.notifications,
+    required this.push,
     this.service,
   });
 
@@ -69,8 +72,10 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) =>
-            NotificationSettingsScreen(notifications: widget.notifications),
+        builder: (_) => NotificationSettingsScreen(
+          notifications: widget.notifications,
+          push: widget.push,
+        ),
       ),
     );
   }

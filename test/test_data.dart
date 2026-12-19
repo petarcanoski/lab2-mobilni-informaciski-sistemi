@@ -11,6 +11,7 @@ import 'package:recipes/services/favorites_scope.dart';
 import 'package:recipes/services/favorites_service.dart';
 import 'package:recipes/services/meal_api_service.dart';
 import 'package:recipes/services/notification_service.dart';
+import 'package:recipes/services/push_notification_service.dart';
 
 /// Shared fake TheMealDB responses so the tests never touch the network.
 
@@ -154,11 +155,13 @@ Future<Widget> testApp({
   required MealApiService service,
   FavoritesService? favorites,
   NotificationService? notifications,
+  PushNotificationService? push,
 }) async {
   return MyApp(
     service: service,
     favorites: favorites ?? await fakeFavorites(),
     notifications: notifications ?? FakeNotificationService(),
+    push: push ?? FakePushService(),
   );
 }
 
@@ -223,4 +226,30 @@ class FakeNotificationService extends NotificationService {
   Future<void> showNow({required String title, required String body}) async {
     shown.add(title);
   }
+}
+
+/// An in-memory [PushNotificationService].
+class FakePushService extends PushNotificationService {
+  @override
+  bool isAvailable;
+  @override
+  String? token;
+  @override
+  bool isSubscribedToTopic;
+
+  FakePushService({
+    this.isAvailable = true,
+    this.token,
+    this.isSubscribedToTopic = false,
+  });
+
+  /// Simulates FCM delivering a token and finishing the topic subscription.
+  void simulateReady(String newToken) {
+    token = newToken;
+    isSubscribedToTopic = true;
+    notifyListeners();
+  }
+
+  /// Simulates the user tapping a push notification.
+  void simulateTap() => requestOpenRandomRecipe();
 }

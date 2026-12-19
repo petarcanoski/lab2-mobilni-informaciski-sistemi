@@ -107,11 +107,14 @@ class LocalNotificationService extends NotificationService {
         AndroidFlutterLocalNotificationsPlugin
       >();
 
+  static const String channelDescription =
+      'Дневен потсетник за случајниот рецепт на денот';
+
   static const NotificationDetails _details = NotificationDetails(
     android: AndroidNotificationDetails(
       channelId,
       channelName,
-      channelDescription: 'Дневен потсетник за случајниот рецепт на денот',
+      channelDescription: channelDescription,
       importance: Importance.high,
       priority: Priority.high,
       icon: 'ic_stat_recipe',
@@ -132,6 +135,17 @@ class LocalNotificationService extends NotificationService {
         onDidReceiveNotificationResponse: _onTap,
       );
       _initialized = true;
+
+      // Create the channel up front: Firebase push messages are delivered to
+      // it too (see default_notification_channel_id in AndroidManifest.xml).
+      await _android?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          channelId,
+          channelName,
+          description: channelDescription,
+          importance: Importance.high,
+        ),
+      );
 
       final launch = await _plugin.getNotificationAppLaunchDetails();
       if (launch != null &&

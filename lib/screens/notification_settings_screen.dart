@@ -1,12 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/notification_service.dart';
+import '../services/push_notification_service.dart';
+import '../widgets/push_status_card.dart';
 
 /// Settings for the daily "recipe of the day" reminder.
 class NotificationSettingsScreen extends StatefulWidget {
   final NotificationService notifications;
+  final PushNotificationService push;
 
-  const NotificationSettingsScreen({super.key, required this.notifications});
+  const NotificationSettingsScreen({
+    super.key,
+    required this.notifications,
+    required this.push,
+  });
 
   @override
   State<NotificationSettingsScreen> createState() =>
@@ -210,6 +217,8 @@ class _NotificationSettingsScreenState
               label: const Text('Испрати тест известување'),
             ),
           ),
+          const SizedBox(height: 16),
+          PushStatusCard(push: widget.push),
         ],
       ),
     );
