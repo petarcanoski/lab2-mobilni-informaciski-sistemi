@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:recipes/main.dart';
 import 'package:recipes/models/meal.dart';
 import 'package:recipes/screens/meal_detail_screen.dart';
 import 'package:recipes/widgets/ingredient_list.dart';
@@ -16,7 +15,7 @@ void main() {
   ) async {
     final requests = <Uri>[];
     await tester.pumpWidget(
-      MyApp(service: defaultFakeService(requests: requests)),
+      await testApp(service: defaultFakeService(requests: requests)),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Chicken'));

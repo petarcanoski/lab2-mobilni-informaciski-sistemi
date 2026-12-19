@@ -17,4 +17,11 @@ class MealSummary {
       thumbnailUrl: json['strMealThumb'] as String? ?? '',
     );
   }
+
+  /// Same keys as the API, so [MealSummary.fromJson] can read it back.
+  Map<String, dynamic> toJson() => {
+    'idMeal': id,
+    'strMeal': name,
+    'strMealThumb': thumbnailUrl,
+  };
 }

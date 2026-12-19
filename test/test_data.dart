@@ -2,7 +2,13 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:recipes/main.dart';
+import 'package:recipes/models/meal_summary.dart';
+import 'package:recipes/services/favorites_scope.dart';
+import 'package:recipes/services/favorites_service.dart';
 import 'package:recipes/services/meal_api_service.dart';
 
 /// Shared fake TheMealDB responses so the tests never touch the network.
@@ -128,4 +134,32 @@ MealApiService defaultFakeService({List<Uri>? requests}) {
     }
     return null;
   }, requests: requests);
+}
+
+/// A [FavoritesService] backed by in-memory SharedPreferences.
+Future<FavoritesService> fakeFavorites([
+  List<MealSummary> initial = const [],
+]) async {
+  SharedPreferences.setMockInitialValues({
+    FavoritesService.storageKey: [
+      for (final meal in initial) jsonEncode(meal.toJson()),
+    ],
+  });
+  return FavoritesService(await SharedPreferences.getInstance());
+}
+
+/// The whole app with a fake API and in-memory favorites.
+Future<Widget> testApp({
+  required MealApiService service,
+  FavoritesService? favorites,
+}) async {
+  return MyApp(service: service, favorites: favorites ?? await fakeFavorites());
+}
+
+/// A single screen inside a MaterialApp, with in-memory favorites.
+Future<Widget> testScreen(Widget screen, {FavoritesService? favorites}) async {
+  return FavoritesScope(
+    favorites: favorites ?? await fakeFavorites(),
+    child: MaterialApp(home: screen),
+  );
 }

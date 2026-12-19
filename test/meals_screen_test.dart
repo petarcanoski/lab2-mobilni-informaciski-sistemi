@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:recipes/main.dart';
 import 'package:recipes/screens/meals_screen.dart';
 import 'package:recipes/widgets/meal_grid_tile.dart';
 
@@ -15,7 +14,7 @@ Future<void> openChickenCategory(
   List<Uri> requests,
 ) async {
   await tester.pumpWidget(
-    MyApp(service: defaultFakeService(requests: requests)),
+    await testApp(service: defaultFakeService(requests: requests)),
   );
   await tester.pumpAndSettle();
   await tester.tap(find.text('Chicken'));
@@ -81,7 +80,7 @@ void main() {
       if (endpoint == 'filter.php') return chickenMealsResponse;
       return {'meals': null};
     });
-    await tester.pumpWidget(MyApp(service: service));
+    await tester.pumpWidget(await testApp(service: service));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Chicken'));
     await tester.pumpAndSettle();
