@@ -4,10 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/categories_screen.dart';
 import 'services/favorites_scope.dart';
 import 'services/favorites_service.dart';
+import 'services/firebase_service.dart';
 import 'services/meal_api_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await FirebaseService.init();
 
   final prefs = await SharedPreferences.getInstance();
   final favorites = FavoritesService(prefs);

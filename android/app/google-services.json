@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "744959933013",
+    "project_id": "recipes-233053",
+    "storage_bucket": "recipes-233053.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:744959933013:android:4540764a8509e8ddefb2dc",
+        "android_client_info": {
+          "package_name": "mk.finki.recipes"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCTB5_JQL8wPeG6kFol0q72bOQIEoCQzz0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
