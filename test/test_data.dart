@@ -10,6 +10,7 @@ import 'package:recipes/models/meal_summary.dart';
 import 'package:recipes/services/favorites_scope.dart';
 import 'package:recipes/services/favorites_service.dart';
 import 'package:recipes/services/meal_api_service.dart';
+import 'package:recipes/services/notification_service.dart';
 
 /// Shared fake TheMealDB responses so the tests never touch the network.
 
@@ -152,8 +153,13 @@ Future<FavoritesService> fakeFavorites([
 Future<Widget> testApp({
   required MealApiService service,
   FavoritesService? favorites,
+  NotificationService? notifications,
 }) async {
-  return MyApp(service: service, favorites: favorites ?? await fakeFavorites());
+  return MyApp(
+    service: service,
+    favorites: favorites ?? await fakeFavorites(),
+    notifications: notifications ?? FakeNotificationService(),
+  );
 }
 
 /// A single screen inside a MaterialApp, with in-memory favorites.
@@ -162,4 +168,59 @@ Future<Widget> testScreen(Widget screen, {FavoritesService? favorites}) async {
     favorites: favorites ?? await fakeFavorites(),
     child: MaterialApp(home: screen),
   );
+}
+
+/// An in-memory [NotificationService] that records what the app asked for.
+class FakeNotificationService extends NotificationService {
+  @override
+  bool isSupported;
+  bool permissionGranted;
+  bool exactAllowed;
+
+  @override
+  bool reminderEnabled = false;
+  @override
+  TimeOfDay reminderTime = const TimeOfDay(hour: 9, minute: 0);
+
+  int permissionRequests = 0;
+  int exactRequests = 0;
+  final List<String> shown = [];
+
+  FakeNotificationService({
+    this.isSupported = true,
+    this.permissionGranted = true,
+    this.exactAllowed = true,
+  });
+
+  /// Simulates the user tapping a notification.
+  void simulateTap() => requestOpenRandomRecipe();
+
+  @override
+  Future<bool> requestPermission() async {
+    permissionRequests++;
+    return permissionGranted;
+  }
+
+  @override
+  Future<void> setDailyReminder({
+    required bool enabled,
+    TimeOfDay? time,
+  }) async {
+    reminderEnabled = enabled;
+    if (time != null) reminderTime = time;
+  }
+
+  @override
+  Future<bool> canScheduleExact() async => exactAllowed;
+
+  @override
+  Future<void> requestExactAlarms() async {
+    exactRequests++;
+    exactAllowed = true;
+  }
+
+  @override
+  Future<void> showNow({required String title, required String body}) async {
+    shown.add(title);
+  }
 }

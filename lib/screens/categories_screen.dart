@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../models/category.dart';
 import '../services/favorites_scope.dart';
 import '../services/meal_api_service.dart';
+import '../services/notification_service.dart';
 import '../widgets/category_card.dart';
 import '../widgets/random_meal_button.dart';
 import '../widgets/search_field.dart';
 import '../widgets/status_views.dart';
 import 'favorites_screen.dart';
 import 'meals_screen.dart';
+import 'notification_settings_screen.dart';
 
 const String studentIndex = '233053';
 
@@ -17,7 +19,14 @@ class CategoriesScreen extends StatefulWidget {
   /// Optional so tests can inject a fake service.
   final MealApiService? service;
 
-  const CategoriesScreen({super.key, this.service});
+  /// The daily reminder, configured from the 🔔 button.
+  final NotificationService notifications;
+
+  const CategoriesScreen({
+    super.key,
+    required this.notifications,
+    this.service,
+  });
 
   @override
   State<CategoriesScreen> createState() => _CategoriesScreenState();
@@ -56,6 +65,16 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
     );
   }
 
+  void _openNotificationSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            NotificationSettingsScreen(notifications: widget.notifications),
+      ),
+    );
+  }
+
   List<Category> _filter(List<Category> categories) {
     final query = _query.trim().toLowerCase();
     if (query.isEmpty) return categories;
@@ -83,6 +102,11 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
               label: Text('$favoritesCount'),
               child: const Icon(Icons.favorite_border),
             ),
+          ),
+          IconButton(
+            tooltip: 'Известувања',
+            onPressed: _openNotificationSettings,
+            icon: const Icon(Icons.notifications_outlined),
           ),
           RandomMealButton(service: _service),
         ],

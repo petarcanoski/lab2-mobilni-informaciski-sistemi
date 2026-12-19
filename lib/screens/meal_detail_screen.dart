@@ -25,6 +25,9 @@ class MealDetailScreen extends StatefulWidget {
   /// Optional badge above the name, e.g. "Рецепт на денот".
   final String? label;
 
+  /// Load a random recipe with `random.php` instead of a specific one.
+  final bool random;
+
   /// Opens a meal by id and loads its details with `lookup.php`.
   const MealDetailScreen({
     super.key,
@@ -32,13 +35,26 @@ class MealDetailScreen extends StatefulWidget {
     required MealApiService this.service,
     this.preview,
     this.label,
-  }) : meal = null;
+  }) : meal = null,
+       random = false;
 
   /// Shows a recipe that has already been loaded.
   MealDetailScreen.loaded({super.key, required Meal this.meal, this.label})
     : mealId = meal.id,
       service = null,
-      preview = meal.toSummary();
+      preview = meal.toSummary(),
+      random = false;
+
+  /// Loads and shows a random recipe ("recipe of the day"), e.g. after the
+  /// user taps the daily notification.
+  const MealDetailScreen.random({
+    super.key,
+    required MealApiService this.service,
+  }) : mealId = 'random',
+       meal = null,
+       preview = null,
+       label = 'Рецепт на денот',
+       random = true;
 
   @override
   State<MealDetailScreen> createState() => _MealDetailScreenState();
@@ -54,7 +70,10 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   }
 
   void _load() {
-    _mealFuture = widget.service!.getMealById(widget.mealId);
+    final service = widget.service!;
+    _mealFuture = widget.random
+        ? service.getRandomMeal()
+        : service.getMealById(widget.mealId);
   }
 
   @override
